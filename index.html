@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <span class="chess-icon">♔</span>
+    <title>♔ Home - Premium Chess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="chess-icon">♔</span>
+                <span class="brand-text">CHESS</span>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
+                <a href="{{ url_for('profile', username=username) }}" class="nav-link">Profile</a>
+                <div class="nav-dropdown">
+                    <button class="nav-link theme-toggle">
+                        <span>🎨 Theme</span>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="#" class="theme-option" data-theme="dark">Dark</a>
+                        <a href="#" class="theme-option" data-theme="classic">Classic</a>
+                        <a href="#" class="theme-option" data-theme="neon">Neon</a>
+                        <a href="#" class="theme-option" data-theme="wooden">Wooden</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="nav-link logout-btn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="welcome-section">
+            <div class="glass-card welcome-card">
+                <h1>Welcome, {{ username }}!</h1>
+                <p>Ready for your next chess match?</p>
+                <div class="user-stats" id="userStats">
+                    <div class="stat-item">
+                        <span class="stat-label">Rating</span>
+                        <span class="stat-value" id="rating">Loading...</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Wins</span>
+                        <span class="stat-value" id="wins">Loading...</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Losses</span>
+                        <span class="stat-value" id="losses">Loading...</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Draws</span>
+                        <span class="stat-value" id="draws">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-modes-section">
+            <h2 class="section-title">Choose Game Mode</h2>
+            <div class="game-modes-grid">
+                <!-- Local PvP -->
+                <div class="glass-card game-mode-card" onclick="startGame('local')">
+                    <div class="game-mode-icon">👥</div>
+                    <h3>Player vs Player</h3>
+                    <p>Play locally with a friend on the same device</p>
+                    <button class="btn btn-secondary">Play Now</button>
+                </div>
+
+                <!-- Play vs Bot -->
+                <div class="glass-card game-mode-card" onclick="showBotDifficulty()">
+                    <div class="game-mode-icon">🤖</div>
+                    <h3>Play vs Bot</h3>
+                    <p>Challenge our AI with different difficulty levels</p>
+                    <button class="btn btn-secondary">Select Difficulty</button>
+                </div>
+
+                <!-- Online Multiplayer -->
+                <div class="glass-card game-mode-card" onclick="showMultiplayerOptions()">
+                    <div class="game-mode-icon">🌐</div>
+                    <h3>Online Multiplayer</h3>
+                    <p>Play with friends or random opponents online</p>
+                    <button class="btn btn-secondary">Play Online</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Difficulty Modal -->
+        <div id="botModal" class="modal">
+            <div class="modal-content glass-card">
+                <span class="close-modal" onclick="closeModal('botModal')">&times;</span>
+                <h2>Select Bot Difficulty</h2>
+                <div class="difficulty-options">
+                    <button class="btn btn-secondary" onclick="startGame('bot', 'easy')">Easy</button>
+                    <button class="btn btn-secondary" onclick="startGame('bot', 'medium')">Medium</button>
+                    <button class="btn btn-secondary" onclick="startGame('bot', 'hard')">Hard</button>
+                    <button class="btn btn-secondary" onclick="startGame('bot', 'expert')">Expert</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multiplayer Modal -->
+        <div id="multiplayerModal" class="modal">
+            <div class="modal-content glass-card">
+                <span class="close-modal" onclick="closeModal('multiplayerModal')">&times;</span>
+                <h2>Online Multiplayer</h2>
+                <div class="multiplayer-options">
+                    <div class="multiplayer-option">
+                        <h3>Create Room</h3>
+                        <p>Create a private room and share the code with a friend</p>
+                        <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
+                    </div>
+                    <div class="multiplayer-option">
+                        <h3>Join Room</h3>
+                        <p>Enter a room code to join an existing game</p>
+                        <div class="room-input-group">
+                            <input type="text" id="roomCodeInput" placeholder="Enter room code" maxlength="6" 
+                                   style="text-transform: uppercase;">
+                            <button class="btn btn-primary" onclick="joinRoom()">Join</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="roomCodeDisplay" class="room-code-display" style="display: none;">
+                    <p>Your room code:</p>
+                    <div class="room-code" id="generatedRoomCode"></div>
+                    <button class="btn btn-secondary" onclick="copyRoomCode()">Copy Code</button>
+                    <button class="btn btn-primary" onclick="enterRoom()">Enter Game</button>
+                </div>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error-toast">{{ error }}</div>
+        {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script>
+        // Load user stats
+        async function loadUserStats() {
+            try {
+                const response = await fetch('/api/user/stats');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('rating').textContent = data.rating;
+                    document.getElementById('wins').textContent = data.wins;
+                    document.getElementById('losses').textContent = data.losses;
+                    document.getElementById('draws').textContent = data.draws;
+                }
+            } catch (error) {
+                console.error('Failed to load user stats:', error);
+            }
+        }
+
+        // Start game
+        function startGame(mode, difficulty = 'medium', roomCode = null) {
+            let url = `/game?mode=${mode}`;
+            if (difficulty) {
+                url += `&difficulty=${difficulty}`;
+            }
+            if (roomCode) {
+                url += `&room=${roomCode}`;
+            }
+            window.location.href = url;
+        }
+
+        // Show bot difficulty modal
+        function showBotDifficulty() {
+            document.getElementById('botModal').style.display = 'flex';
+        }
+
+        // Show multiplayer modal
+        function showMultiplayerOptions() {
+            document.getElementById('multiplayerModal').style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Create room
+        async function createRoom() {
+            try {
+                const response = await fetch('/api/create_room', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('generatedRoomCode').textContent = data.room_code;
+                    document.getElementById('roomCodeDisplay').style.display = 'block';
+                    document.querySelector('.multiplayer-options').style.display = 'none';
+                } else {
+                    alert(data.error || 'Failed to create room');
+                }
+            } catch (error) {
+                console.error('Failed to create room:', error);
+                alert('Failed to create room');
+            }
+        }
+
+        // Join room
+        async function joinRoom() {
+            const roomCode = document.getElementById('roomCodeInput').value.toUpperCase();
+            if (roomCode.length !== 6) {
+                alert('Please enter a valid 6-character room code');
+                return;
+            }
+            try {
+                const response = await fetch('/api/join_room', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ room_code: roomCode })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    startGame('online', null, roomCode);
+                } else {
+                    alert(data.error || 'Failed to join room');
+                }
+            } catch (error) {
+                console.error('Failed to join room:', error);
+                alert('Failed to join room');
+            }
+        }
+
+        // Copy room code
+        function copyRoomCode() {
+            const roomCode = document.getElementById('generatedRoomCode').textContent;
+            navigator.clipboard.writeText(roomCode).then(() => {
+                alert('Room code copied to clipboard!');
+            });
+        }
+
+        // Enter room
+        function enterRoom() {
+            const roomCode = document.getElementById('generatedRoomCode').textContent;
+            startGame('online', null, roomCode);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Load stats on page load
+        loadUserStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Premium Chess - Python Dependencies
+
+# Flask Framework (compatible with Python 3.7)
+Flask==2.2.5
+Werkzeug==2.2.3
+
+# Real-time Communication (compatible with Python 3.7)
+Flask-SocketIO==5.3.4
+python-socketio==5.8.0
+python-engineio==4.5.1
+
+# Database
+mysql-connector-python==8.0.33
+
+# Security
+# (Werkzeug includes password hashing)
+
+# Development
+python-dotenv==0.21.1

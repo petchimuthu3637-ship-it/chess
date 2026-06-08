@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - {{ user.username }} - Premium Chess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="chess-icon">♔</span>
+                <span class="brand-text">Premium Chess</span>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('profile', username=user.username) }}" class="nav-link active">Profile</a>
+                <div class="nav-dropdown">
+                    <button class="nav-link theme-toggle">
+                        <span>🎨 Theme</span>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="#" class="theme-option" data-theme="dark">Dark</a>
+                        <a href="#" class="theme-option" data-theme="classic">Classic</a>
+                        <a href="#" class="theme-option" data-theme="neon">Neon</a>
+                        <a href="#" class="theme-option" data-theme="wooden">Wooden</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="nav-link logout-btn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="profile-container">
+            <!-- User Profile Card -->
+            <div class="glass-card profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <span class="avatar-initial">{{ user.username[0]|upper }}</span>
+                    </div>
+                    <div class="profile-info">
+                        <h1>{{ user.username }}</h1>
+                        <p class="profile-email">{{ user.email }}</p>
+                        <p class="profile-joined">Member since: {{ user.created_at[:10] }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-details">
+                            <span class="stat-value">{{ user.rating }}</span>
+                            <span class="stat-label">Rating</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-details">
+                            <span class="stat-value">{{ user.wins }}</span>
+                            <span class="stat-label">Wins</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💔</div>
+                        <div class="stat-details">
+                            <span class="stat-value">{{ user.losses }}</span>
+                            <span class="stat-label">Losses</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🤝</div>
+                        <div class="stat-details">
+                            <span class="stat-value">{{ user.draws }}</span>
+                            <span class="stat-label">Draws</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.wins + user.losses + user.draws > 0 %}
+                <div class="win-rate">
+                    <h3>Win Rate</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ (user.wins / (user.wins + user.losses + user.draws) * 100)|round(1) }}%">
+                            {{ (user.wins / (user.wins + user.losses + user.draws) * 100)|round(1) }}%
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="profile-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">Play a Game</a>
+                </div>
+            </div>
+
+            <!-- Match History -->
+            <div class="glass-card match-history-card">
+                <div class="panel-header">
+                    <h2>Recent Matches</h2>
+                </div>
+                <div class="match-history">
+                    {% if matches %}
+                    <div class="matches-list">
+                        {% for match in matches %}
+                        <div class="match-item">
+                            <div class="match-info">
+                                <span class="match-date">{{ match.played_at[:10] }}</span>
+                                <span class="match-result {% if match.winner == 'white' %}win{% elif match.winner == 'black' %}loss{% else %}draw{% endif %}">
+                                    {{ match.result|capitalize }}
+                                </span>
+                            </div>
+                            <div class="match-details">
+                                <span class="match-moves">{{ match.moves|length if match.moves else 0 }} moves</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="no-matches">No matches played yet. Start playing to build your history!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>
